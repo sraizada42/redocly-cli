@@ -1,0 +1,15 @@
+$id: https://cafe.example.com/schemas/menu-item
+type: object
+properties:
+  name:
+    type: string
+  price:
+    $ref: '#/$defs/Price'
+  size:
+    $ref: '#amount'
+$defs:
+  Price:
+    type: number
+  Size:
+    $anchor: amount
+    type: string

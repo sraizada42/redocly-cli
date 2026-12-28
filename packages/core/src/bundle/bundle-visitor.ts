@@ -176,6 +176,11 @@ export function makeBundleVisitor({
 
         const target = effectiveRefTarget(resolved);
 
+        if (ctx.location.schemaId !== undefined && !dereference) {
+          bundleTargetOfRefInSchemaWithId(target, ctx);
+          return;
+        }
+
         if (
           target.location.source === rootDocument.source &&
           target.location.source === ctx.location.source &&
@@ -357,6 +362,30 @@ export function makeBundleVisitor({
     }
 
     return pointerBaseName(saveComponent('securitySchemes', scheme, ctx));
+  }
+
+  // A `$ref` in a schema with an `$id` resolves against that `$id`, so a pointer to `components`
+  // does not work there, and the `$ref` stays as it is written.
+  function bundleTargetOfRefInSchemaWithId(target: ComponentTarget, ctx: UserContext) {
+    if (
+      target.location.source === rootDocument.source ||
+      target.location.schemaId === ctx.location.schemaId
+    ) {
+      return;
+    }
+
+    const componentType = mapTypeToComponent(ctx.type.name, version);
+    if (componentType && isPlainObject(target.node) && typeof target.node.$id === 'string') {
+      saveComponent(componentType, target, ctx);
+      return;
+    }
+
+    ctx.report({
+      message:
+        'The $ref is not bundled, because it is inside a schema with an `$id`, and its target has no `$id`. To bundle the target, add an `$id` to it.',
+      location: ctx.location,
+      forceSeverity: 'warn',
+    });
   }
 
   // Registers the rewritten pointer in the map with the same resolution the original ref had.

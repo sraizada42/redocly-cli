@@ -113,6 +113,12 @@ redocly bundle --dereferenced --output dist --ext json openapi/openapi.yaml open
 JSON output only works when there are no circular references.
 {% /admonition %}
 
+### Bundle schemas with an `$id`
+
+A `$ref` in a schema with an `$id` resolves against that `$id`, so the `bundle` command keeps such a `$ref` unchanged.
+A schema from another file that has an `$id` becomes a component and keeps its `$id`, so the `$ref` finds it in the bundle.
+If the target of such a `$ref` has no `$id`, the command leaves the target out of the bundle and warns about it.
+
 ### Apply overlays
 
 An [Overlay](https://spec.openapis.org/overlay/latest.html) describes changes to an API description in a separate file, for example to hide internal operations or add details for a public version of an API.
