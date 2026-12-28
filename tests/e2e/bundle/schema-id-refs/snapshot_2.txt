@@ -75,7 +75,7 @@ components:
       type: object
       properties: *ref_0
       $defs: *ref_1
-    '#amount': *ref_4
+    Amount: *ref_4
     order:
       type: object
       properties: *ref_5
